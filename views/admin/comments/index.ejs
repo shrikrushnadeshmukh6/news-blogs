@@ -1,0 +1,225 @@
+<div id="admin-content">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <h1 class="admin-heading">
+          <i class="fa fa-comments"></i> Comments Management
+        </h1>
+      </div>
+      <div class="col-md-12">
+        <div id="commentsTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="commentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Comment Details</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body" id="commentModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.2.5/dist/js/tabulator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+      // Safe fallback if comments undefined
+      const tableData = <%- JSON.stringify(comments || []) %>;
+      // const tableData = [
+      //   {
+      //     _id: "1",
+      //     name: "Test User",
+      //     content: "Hello",
+      //     status: "approved",
+      //     createdAt: new Date(),
+      //     article: { title: "Test Article" },
+      //   },
+      // ];
+
+      var table = new Tabulator("#commentsTable", {
+        data: tableData,
+        layout: "fitColumns",
+        pagination: "local",
+        paginationSize: 7,
+        movableColumns: true,
+        initialSort: [{ column: "name", dir: "asc" }],
+        columnDefaults: {
+          tooltip: true,
+        },
+
+        columns: [
+          {
+            title: "S.NO",
+            formatter: "rownum",
+            hozAlign: "center",
+            width: 70,
+          },
+
+          {
+            title: "Article",
+            field: "article", // ✅ FIXED
+            headerFilter: "input",
+            formatter: function (cell) {
+              const data = cell.getData();
+              return data.article?.title || "N/A";
+            },
+          },
+
+          {
+            title: "Content",
+            field: "content",
+            headerFilter: "input",
+            widthGrow: 2,
+          },
+
+          {
+            title: "Name",
+            field: "name",
+            headerFilter: "input",
+          },
+
+          {
+            title: "Date",
+            field: "createdAt",
+            formatter: function (cell) {
+              const date = new Date(cell.getValue());
+              if (isNaN(date)) return "";
+
+              const options = {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              };
+
+              return date.toLocaleDateString("en-IN", options);
+            },
+          },
+
+          {
+            title: "Status",
+            field: "status",
+            headerFilter: "input",
+          },
+
+          {
+            title: "Actions",
+            formatter: function (cell) {
+              const id = cell.getData()._id;
+
+              return `
+                <button onclick="viewComment('${id}')"
+                  class="btn btn-sm btn-primary me-1">
+                  View
+                </button>
+
+                <button onclick="deleteComment('${id}')"
+                  class="btn btn-sm btn-danger">
+                  Delete
+                </button>
+              `;
+            },
+            width: 170,
+            hozAlign: "center",
+          },
+        ],
+      });
+
+      // VIEW COMMENT
+      function viewComment(id) {
+        const comment = tableData.find((c) => c._id === id);
+        if (!comment) return;
+
+        const html = `
+          <p><strong>Article:</strong> ${comment.article?.title || "N/A"}</p>
+          <p><strong>Name:</strong> ${comment.name}</p>
+          <p><strong>Status:</strong>
+          <select name="" class="form-select" id="" onchange="updateCommentSatus('{$comment._id}',this.value)">
+      <option value="pending" {$commnet.status==='pending' ?selected:'' }>pending</option>
+      <option value="pending" {$commnet.status==='approved'? selected:''}>approved</option>
+      <option value="pending" {$commnet.status==='rejected'? selected:''}>rejected</option>
+    </select></p>
+          <hr>
+          <p><strong>Message:</strong></p>
+          <p>${comment.content}</p>
+
+
+        `;
+
+        document.getElementById("commentModalBody").innerHTML = html;
+
+        const modal = new bootstrap.Modal(document.getElementById("commentModal"));
+        modal.show();
+      }
+
+      //update commnet status
+
+    async function updateCommentStatus(id, status) {
+    try {
+      const response = await fetch(`/admin/update-comment-status/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        alert(data.message || "Failed to update status");
+      }
+
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong");
+    }
+  }
+
+
+      // DELETE COMMENT
+      async function deleteComment(id) {
+        try {
+          if (!confirm("Are you sure you want to delete this comment?")) return;
+
+          const response = await fetch(`/admin/delete-comment/${id}`, {
+
+            method: "DELETE",
+          });
+
+          if (response.ok) {
+            alert("Comment deleted successfully");
+            location.reload();
+          } else {
+            alert("Failed to delete comment");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("Something went wrong");
+        }
+      }
+</script>
+
+<% tabulatorCss = `
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/tabulator-tables@6.2.5/dist/css/tabulator.min.css"
+/>
+`; %>

@@ -1,0 +1,96 @@
+<style>
+  .news-description {
+  line-height: 1.8;
+  font-size: 16px;
+  color: #333;
+  word-wrap: break-word;
+}
+
+.news-description p {
+  margin-bottom: 15px;
+}
+
+.news-description img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+</style>
+<div class="post-container">
+  <div class="post-content single-post">
+    <h3><%= singleNews.title%></h3>
+    <div class="post-information">
+      <span>
+        <i class="fa fa-tags" aria-hidden="true"></i>
+       <a href="/category/<%= singleNews.category.slug%>"><%= singleNews.category.name%></a>
+      
+      </span>
+      <span>
+        <i class="fa fa-user" aria-hidden="true"></i>
+        <a href="author.html">
+          <a href="/category/<%= singleNews.author.id%>"><%= singleNews.author.fullname %></h3>
+        </a>
+      </span>
+      <span>
+        <i class="fa fa-calendar" aria-hidden="true"></i>
+        <h3><%= singleNews.createdAt.toLocaleDateString()%></h3>
+      </span>
+    </div>
+    <img class="single-feature-image" src="/uploads/<%= singleNews.image %>" alt="" />
+  <div class="news-description w-100">
+  <%- singleNews.content %>
+</div>
+>
+
+  </div>
+</div>
+<!-- Comments Section -->
+<div class="comments-section mt-5">
+  <h3>Comments</h3>
+
+  <!-- Comment Form -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form action="/single/<%= singleNews._id%>/comment" method="POST">
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" name="email" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Comment</label>
+          <textarea
+            class="form-control"
+            name="content"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Display Comments -->
+  <div class="comments-list">
+    <% comments.forEach(function(comment){%>
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted"><%= comment.name %></h6>
+        <p class="card-text">
+          <%= comment.content%>
+        </p>
+      <small class="text-muted">
+  <%= comment.createdAt
+    ? new Date(comment.createdAt).toLocaleDateString("en-GB")
+    : "Date not available" %>
+</small>
+      </div>
+    </div>
+    <% })%>
+  </div>
+</div>

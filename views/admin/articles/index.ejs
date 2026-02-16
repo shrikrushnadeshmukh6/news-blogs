@@ -1,0 +1,148 @@
+<div id="admin-content">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-10">
+        <h1 class="admin-heading">
+          <i class="fa fa-file-text"></i> All Articles
+        </h1>
+      </div>
+      <div class="col-md-2">
+        <a class="add-new" href="/admin/add-article">Add New Article</a>
+      </div>
+      <div class="col-md-12">
+        <div id="articlesTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/tabulator-tables@6.2.5/dist/js/tabulator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+
+
+          const tableData =<%- JSON.stringify(articles)%>;
+
+
+            var table = new Tabulator("#articlesTable", {
+              data: tableData,
+              layout: "fitColumns",
+              responsiveLayout: "hide",
+              addRowPos: "top",
+              history: true,
+              pagination: "local",
+              paginationSize: 7,
+              paginationCounter: "rows",
+              movableColumns: true,
+              initialSort: [{ column: "name", dir: "asc" }],
+              columnDefaults: {
+                tooltip: true,
+              },
+              columns: [
+
+                { title: "S.NO", formatter: "rownum", hozAlign: "center", width: 70 },
+                { title: "TITLE", field: "title", editor: "input", headerFilter:"input" },
+
+
+
+  {
+                  title: "category",
+                  field: "category.name",
+                  width: 95,
+                  editor: "list",
+                  headerFilter:"input"
+
+                   },
+                    {
+                  title: "Date",
+                  field: "createdAt",
+                  width: 95,
+                  editor: "list",
+                     formatter: function (cell) {
+                       const date = new Date(cell.getValue());
+                       if (isNaN(date)) return "";
+                       const day = date.getDate();
+                       const monthNames = [
+                         "Jan",
+                         "Feb",
+                         "Mar",
+                         "Apr",
+                         "May",
+                         "Jun",
+                         "Jul",
+                         "Aug",
+                         "Sep",
+                         "Oct",
+                         "Nov",
+                         "Dec",
+                       ];
+                       const month = monthNames[date.getMonth()];
+                       const year = date.getFullYear();
+                       return `${day} ${month} ${year}`;
+                     },
+
+                   },
+  {
+                  title: "Author Name",
+                  field: "author.fullname",
+                  width: 95,
+                  editor: "list",
+                  headerFilter:"input"
+
+                   },
+
+
+        {
+         title: "Actions",
+         formatter: function (cell) {
+           const id = cell.getData()._id;
+
+           return `
+             <a href="/admin/update-article/${id}" class="btn btn-sm btn-primary me-1">
+               Edit
+             </a>
+
+             <button class="btn btn-sm btn-danger"
+               onclick="deleteArticle('${id}')">
+               Delete
+             </button>
+           `;
+         },
+         width: 160,
+         hozAlign: "center",
+       }
+
+
+              ],
+            });
+
+
+
+   async function deleteArticle(id) {
+     try {
+       if (confirm("Are you sure you want to delete this Article?")) {
+
+         const response = await fetch(`/admin/delete-article/${id}`, {
+           method: "DELETE",
+         });
+
+         if (response.ok) {
+           alert("Article deleted successfully");
+           window.location.reload();
+         } else {
+           alert("Failed to delete article");
+         }
+       }
+     } catch (error) {
+       console.error(error);
+       alert("Something went wrong");
+     }
+   }
+</script>
+<% tabulatorCss = `
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/tabulator-tables@6.2.5/dist/css/tabulator.min.css"
+/>
+`; %>

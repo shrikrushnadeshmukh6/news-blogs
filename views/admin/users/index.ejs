@@ -1,0 +1,118 @@
+<div id="admin-content">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-10">
+        <h1 class="admin-heading"><i class="fa fa-users"></i> All Users</h1>
+      </div>
+      <div class="col-md-2">
+        <a class="add-new" href="/admin/add-user">add user</a>
+      </div>
+      <div class="col-md-12">
+        <div id="usersTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.2.5/dist/js/tabulator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+
+
+         const tableData =<%- JSON.stringify(users)%>;
+
+
+           var table = new Tabulator("#usersTable" , {
+             data: tableData,
+             layout: "fitColumns",
+             responsiveLayout: "hide",
+             addRowPos: "top",
+             history: true,
+             pagination: "local",
+             paginationSize: 7,
+             paginationCounter: "rows",
+             movableColumns: true,
+             initialSort: [{ column: "name", dir: "asc" }],
+             columnDefaults: {
+               tooltip: true,
+             },
+             columns: [
+               { title: "S.NO", formatter: "rownum", hozAlign: "center", width: 70 },
+
+               { title: "Full Name", field: "fullname", editor: "input", headerFilter:"input" },
+
+               {
+                 title: "UserName",
+                 field: "username",
+                 width: 95,
+                 editor: "list",
+                 headerFilter:"input"
+
+                  },
+
+               {
+                 title: "Role",
+                 field: "role",
+                 headerFilter:"input"
+               },
+
+       {
+        title: "Actions",
+        formatter: function (cell) {
+          const id = cell.getData()._id;
+
+          return `
+            <a href="/admin/update-user/${id}" class="btn btn-sm btn-primary me-1">
+              Edit
+            </a>
+
+            <button class="btn btn-sm btn-danger"
+              onclick="deleteUser('${id}')">
+              Delete
+            </button>
+          `;
+        },
+        width: 160,
+        hozAlign: "center",
+      }
+
+
+             ],
+           });
+
+
+
+  async function deleteUser(id) {
+    try {
+      if (confirm("Are you sure you want to delete this user?")) {
+
+        const response = await fetch(`/admin/delete-user/${id}`, {
+          method: "DELETE",
+        });
+
+        if (response.ok) {
+          alert("User deleted successfully");
+          window.location.reload();
+        }
+         else if(respone.status==400){
+           const data= await response.json();
+           alert(data.message);
+         }
+        else {
+          alert("Failed to delete user");
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong");
+    }
+  }
+</script>
+<% tabulatorCss = `
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/tabulator-tables@6.2.5/dist/css/tabulator.min.css"
+/>
+`; %>

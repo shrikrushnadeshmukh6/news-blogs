@@ -1,0 +1,48 @@
+<!-- sidebar -->
+<div id="sidebar" class="col-md-4">
+  <!-- search box -->
+  <div class="search-box-container">
+    <h4>Search</h4>
+    <form class="search-post" action="/search" method="GET">
+      <div class="input-group">
+        <input
+          type="text"
+          name="search"
+          class="form-control"
+          placeholder="Search ....."
+        />
+        <span class="input-group-btn">
+          <button type="submit" class="btn btn-danger">Search</button>
+        </span>
+      </div>
+    </form>
+  </div>
+  <!-- /search box -->
+  <!-- recent posts box -->
+  <div class="recent-post-container">
+    <h4>Recent Posts</h4>
+    <% if(latestNews && latestNews.length > 0) { %>
+      <% latestNews.forEach((latestNews) => { %>
+        <div class="recent-post">
+          <a class="post-img" href="/single/<%= latestNews.slug %>">
+            <img src="/uploads/<%= latestNews.image %>" alt="<%= latestNews.title %>" />
+          </a>
+          <div class="post-content">
+            <h5><a href="/single/<%= latestNews._id %>"><%= latestNews.title %></a></h5>
+            <span>
+              <i class="fa fa-tags" aria-hidden="true"></i>
+              <a href="/category/<%= latestNews.category.slug %>"><%= latestNews.category.name %></a>
+            </span>
+            <span>
+              <i class="fa fa-calendar" aria-hidden="true"></i>
+              <%= new Date(latestNews.createdAt).toLocaleDateString() %>
+            </span>
+            <a class="read-more" href="/single/<%= latestNews._id %>">read more</a>
+          </div>
+        </div>
+      <% }); %>
+    <% } %>
+
+  <!-- /recent posts box -->
+</div>
+<!-- /sidebar -->
